@@ -6,7 +6,7 @@ for HOOK in $PRE_COMMIT_D/*; do
     bash $HOOK
     RESULT=$?
     if [ $RESULT != 0 ]; then
-        echo "pre-commit.d/$HOOK returned non-zero: $RESULT, aborting commit"
+        echo "pre-commit.d/$HOOK 错误: $RESULT, aborting commit"
         exit $RESULT
     fi
 done
