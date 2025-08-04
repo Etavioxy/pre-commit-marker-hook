@@ -4,10 +4,6 @@
 # https://jakemccrary.com/blog/2015/05/31/use-git-pre-commit-hooks-to-stop-unwanted-commits/
 # [freewilll/pre-commit-marker-hook: Marker Text pre-commit hook](https://github.com/freewilll/pre-commit-marker-hook)
 
-
-# 注意：如果使用GUI控制Git，可能需要注释掉`tput`命令
-# 部分用户在使用GUI时遇到这些命令的问题
-
 # 检查HEAD是否存在（即仓库是否有提交）
 if git rev-parse --verify HEAD >/dev/null 2>&1
 then
@@ -77,9 +73,15 @@ if [ "x${files_with_marker}x" != "xx" ]; then
     done
     # 重置终端文本属性
     tput sgr0
-    # 退出并返回错误码1（阻止提交）
-    quit 1
+
+    # 【新增】创建标记文件，供commit-msg钩子检查
+    echo "MARKER_FOUND" > .git/hooks/.marker_flag
+    # 【修改】不再退出，而是继续到commit-msg检查
+    quit 0
 fi
+
+# 【新增】如果没有找到标记，清除标记文件
+rm -f .git/hooks/.marker_flag
 
 # 正常退出（允许提交）
 quit 0

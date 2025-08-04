@@ -18,7 +18,7 @@ def install(marker: str):
     hooks_dir = Path(".git/hooks")
     pre_commit_d_dir = hooks_dir / "pre-commit.d"
 
-    # 检查是否已经安装过
+    # 检查是否已经安装过 # TODO 改一下这里
     if pre_commit_d_dir.exists():
         print("Already installed")
         exit(1)
@@ -55,6 +55,21 @@ def install(marker: str):
     shutil.copyfile(Path(__file__).parent / "pre-commit.sh", pre_commit_path)
     st = os.stat(pre_commit_path)
     pre_commit_path.chmod(st.st_mode | stat.S_IEXEC)
+    
+    # 【新增】如果已存在commit-msg钩子，将其移动到pre-commit.d目录
+    commit_msg_path = hooks_dir / "commit-msg"
+    if commit_msg_path.exists():
+        # 保存原有钩子到新位置
+        found_commit_msg_path = pre_commit_d_dir / "found-commit-msg.sh"
+        shutil.copyfile(commit_msg_path, found_commit_msg_path)
+        # 设置可执行权限
+        st = os.stat(found_commit_msg_path)
+        found_commit_msg_path.chmod(st.st_mode | stat.S_IEXEC)
+
+    # 【新增】安装新的commit-msg主脚本
+    shutil.copyfile(Path(__file__).parent / "commit-msg.sh", commit_msg_path)
+    st = os.stat(commit_msg_path)
+    commit_msg_path.chmod(st.st_mode | stat.S_IEXEC)
 
 if __name__ == "__main__":
     # 设置命令行参数解析
